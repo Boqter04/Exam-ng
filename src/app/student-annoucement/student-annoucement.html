@@ -1,0 +1,102 @@
+<!-- 🔹 Dashboard Section -->
+<div class="dashboard mt-8">
+  <h2>Announcements Dashboard</h2>
+  <!-- 🔹 Search Section -->
+<div class="search-bar mt-6 flex items-center gap-3">
+  <input
+    type="text"
+    pInputText
+    placeholder="Search announcements..."
+    [(ngModel)]="searchText"
+  />
+  <p-button
+    label="Search"
+    icon="pi pi-search"
+    class="p-button-rounded p-button-info"
+    (onClick)="searchAnnouncements()"
+  ></p-button>
+  <p-button
+    label="Reset"
+    icon="pi pi-times"
+    class="p-button-rounded p-button-warning"
+    (onClick)="resetSearch()"
+  ></p-button>
+</div>
+
+  <!-- Add Button -->
+  <p-button  
+  (onClick)="toggleForm()" 
+  [label]="showForm ? 'Close Form' : 'Add Announcement'" 
+  icon="pi" 
+  [icon]="showForm ? 'pi pi-times' : 'pi pi-plus'" 
+  class="p-button-rounded p-button-success">
+</p-button>
+
+  <!-- Form (appears only when showForm = true) -->
+  <div *ngIf="showForm" class="form-container mt-6">
+    <form (ngSubmit)="onSubmit($event, myForm)" #myForm="ngForm" novalidate>
+      <h2>Create Item</h2>
+
+      <!-- Title -->
+      <div class="mt-5">
+        <p-floatlabel>
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" required ngModel #title="ngModel" pInputText />
+        </p-floatlabel>
+        @if(title.invalid && (title.dirty || title.touched)){
+          <div>
+            <small *ngIf="title.errors?.['required']">Title is required.</small>
+          </div>
+        }
+      </div>
+
+      <!-- Content -->
+      <div class="mt-5">
+        <p-floatlabel>
+          <label for="content">Content</label>
+          <textarea id="content" name="content" required rows="4" ngModel #content="ngModel" pInputTextarea></textarea>
+        </p-floatlabel>
+        @if(content.invalid && (content.dirty || content.touched)){
+          <div>
+            <small *ngIf="content.errors?.['required']">Content is required.</small>
+          </div>
+        }
+      </div>
+
+      <!-- CreatedAt -->
+      <div class="mt-5">
+        <p-floatlabel>
+          <input id="createdAt" name="createdAt" type="date" required ngModel #createdAt="ngModel" pInputText />
+          <label for="createdAt"></label>
+        </p-floatlabel>
+        @if(createdAt.invalid && (createdAt.dirty || createdAt.touched)){
+          <div>
+            <small *ngIf="createdAt.errors?.['required']">Created date is required.</small>
+          </div>
+        }
+      </div>
+
+      <!-- IsActive -->
+      <div class="mt-5">
+        <p-checkbox name="isActive" binary="true" ngModel #isActive="ngModel" inputId="isActive"></p-checkbox>
+        <label for="isActive">Active</label>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" [disabled]="myForm.invalid">Save</button>
+    </form>
+  </div>
+
+  <!-- 🔹 Announcements List -->
+  <div class="announcements-grid mt-6">
+  <div *ngFor="let a of filteredAnnouncements" class="announcement-card">
+    <h3>{{ a.title }}</h3>
+    <p>{{ a.content }}</p>
+    <small>📅 {{ a.createdAt | date:'mediumDate' }}</small>
+    <span class="status" [ngClass]="{'active': a.isActive, 'inactive': !a.isActive}">
+      {{ a.isActive ? 'Active' : 'Inactive' }}
+    </span>
+  </div>
+</div>
+
+</div>
